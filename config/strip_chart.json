@@ -1,0 +1,108 @@
+{
+  "mock": true,
+  "analytes": {
+    "protein": [
+      {
+        "label": "negative",
+        "mg_dl": 0,
+        "rgb": [
+          215,
+          215,
+          115
+        ],
+        "advice": "normal",
+        "measured": false
+      },
+      {
+        "label": "trace",
+        "mg_dl": 30,
+        "rgb": [
+          175,
+          200,
+          115
+        ],
+        "advice": "lab",
+        "measured": false
+      },
+      {
+        "label": "+",
+        "mg_dl": 100,
+        "rgb": [
+          125,
+          180,
+          125
+        ],
+        "advice": "urgent",
+        "measured": false
+      },
+      {
+        "label": "++",
+        "mg_dl": 300,
+        "rgb": [
+          75,
+          155,
+          135
+        ],
+        "advice": "urgent",
+        "measured": false
+      }
+    ],
+    "glucose": [
+      {
+        "label": "negative",
+        "mg_dl": 0,
+        "rgb": [
+          125,
+          195,
+          195
+        ],
+        "advice": "normal",
+        "measured": false
+      },
+      {
+        "label": "trace",
+        "mg_dl": 100,
+        "rgb": [
+          145,
+          190,
+          130
+        ],
+        "advice": "lab",
+        "measured": false
+      },
+      {
+        "label": "+",
+        "mg_dl": 250,
+        "rgb": [
+          145,
+          155,
+          75
+        ],
+        "advice": "lab",
+        "measured": false
+      },
+      {
+        "label": "++",
+        "mg_dl": 500,
+        "rgb": [
+          150,
+          105,
+          55
+        ],
+        "advice": "lab",
+        "measured": false
+      },
+      {
+        "label": "+++",
+        "mg_dl": 2000,
+        "rgb": [
+          115,
+          65,
+          45
+        ],
+        "advice": "urgent",
+        "measured": false
+      }
+    ]
+  }
+}
