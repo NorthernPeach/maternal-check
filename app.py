@@ -12,19 +12,47 @@ from stripreader.render import EYE_POINT, LIGHTS, TISSUES, simulate_eye, simulat
 
 APP_NAME = "Maternal Check"  # change when the team picks a name
 
-# Makes the "Take a photo" buttons open the phone's rear camera directly.
-CAMERA_SCRIPT = """
-<script>
-const open = () => document
-  .querySelectorAll('.st-key-strip_camera input[type=file], .st-key-eyelid_camera input[type=file]')
-  .forEach(input => {
-    input.setAttribute('capture', 'environment');
-    if (input.accept !== 'image/*') input.accept = 'image/*';
-  });
-open();
-new MutationObserver(open).observe(document.body, {childList: true, subtree: true});
-</script>
-"""
+# Our own camera button. Streamlit's upload button can open a file picker that
+# ignores the "use the camera" setting, so phones showed the gallery instead.
+# The photo is shrunk to 2000 px on the phone before it is sent.
+CAMERA_BUTTON = st.components.v2.component(
+    "camera_button",
+    html='<label><input type="file" accept="image/*" capture="environment">'
+         '<span>\U0001F4F7 Take a photo</span></label>',
+    css="""label { display:flex; align-items:center; justify-content:center; min-height:48px;
+  border-radius:999px; background:#B8324C; color:#fff; font:700 1rem sans-serif; cursor:pointer; }
+input { position:absolute; width:1px; height:1px; opacity:0; }
+label:focus-within { outline:3px solid #EFB0BB; }""",
+    js="""export default function({parentElement, setTriggerValue}) {
+  const input = parentElement.querySelector('input');
+  const text = parentElement.querySelector('span');
+  const idle = text.textContent;
+  input.onchange = async () => {
+    const file = input.files[0];
+    if (!file) return;
+    text.textContent = 'Sending\u2026';
+    const url = URL.createObjectURL(file);
+    try {
+      const photo = new Image();
+      photo.src = url;
+      await photo.decode();
+      const scale = Math.min(1, 2000 / Math.max(photo.naturalWidth, photo.naturalHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(photo.naturalWidth * scale);
+      canvas.height = Math.round(photo.naturalHeight * scale);
+      const context = canvas.getContext('2d');
+      context.imageSmoothingQuality = 'high';
+      context.drawImage(photo, 0, 0, canvas.width, canvas.height);
+      setTriggerValue('photo', canvas.toDataURL('image/jpeg', 0.92));
+    } catch (error) {
+      setTriggerValue('photo', 'unreadable');
+    }
+    URL.revokeObjectURL(url);
+    input.value = '';
+    text.textContent = idle;
+  };
+}""",
+)
 
 # A photo you can tap; reports the spot as shares of width and height.
 TAP_PHOTO = st.components.v2.component(
@@ -92,19 +120,27 @@ def use_upload(check, key):
         state[f"{check}_simulated"] = False
 
 
+def use_camera(check, key):
+    sent = state[key].photo
+    if sent:
+        # 'unreadable' has no comma: it becomes empty bytes and is refused below.
+        state[f"{check}_photo"] = base64.b64decode(sent.partition(",")[2]) or b"unreadable"
+        state[f"{check}_simulated"] = False
+
+
 def use_simulation(check, draw):
     state[f"{check}_photo"] = to_jpeg(draw())
     state[f"{check}_simulated"] = True
 
 
 def uploaders(check):
-    for source, label in (("camera", "Take a photo"), ("gallery", "Or choose from your gallery")):
-        key = f"{check}_{source}"
-        st.file_uploader(label, type=["jpg", "jpeg", "png"], key=key,
-                         on_change=use_upload, args=(check, key))
+    camera = f"{check}_camera"
+    CAMERA_BUTTON(key=camera, on_photo_change=lambda: use_camera(check, camera))
+    gallery = f"{check}_gallery"
+    st.file_uploader("Or choose from your gallery", type=["jpg", "jpeg", "png"], key=gallery,
+                     on_change=use_upload, args=(check, gallery))
     st.caption("Your photo is sent to the computer running this app to be read. "
                "The app does not save it.")
-    st.html(CAMERA_SCRIPT, unsafe_allow_javascript=True)
 
 
 def urgent_from_answers():
@@ -201,7 +237,8 @@ def strip_result(photo, layout, chart):
 
     if not result.ok:
         st.error(f"### Retake: {result.problem}")
-        st.image(photo, width="stretch")
+        if pipeline.decode(photo) is not None:
+            st.image(photo, width="stretch")
     else:
         advice, reasons = questions.combine("strip", result.advice, state.answers)
         poster.verdict(advice, pipeline.ADVICE[advice])
