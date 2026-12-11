@@ -40,9 +40,12 @@ header[data-testid="stHeader"] { background: transparent; height: 0; }
 .cells span { display:inline-block; border-radius:20px; padding:3px 10px; font-weight:800; }
 .banner { background:#FBE0E3; border-radius:16px; padding:14px; text-align:center; margin-top:8px; }
 .banner b { color:#B8324C; font-size:1.15rem; font-weight:900; }
-.verdict { color:#fff; border-radius:18px; padding:22px 16px; text-align:center;
-  font-size:1.8rem; font-weight:800; line-height:1.2; }
-.verdict small { display:block; font-size:1rem; font-weight:500; margin-top:8px; }
+/* A flat card with a coloured edge, so it does not look like one of the buttons. */
+.verdict { border-left:8px solid; border-radius:4px; padding:12px 16px; margin-bottom:10px;
+  font-size:1.5rem; font-weight:800; line-height:1.25; }
+.verdict span { display:block; color:#3A2A27; font-size:.75rem; font-weight:600;
+  letter-spacing:1px; text-transform:uppercase; margin-bottom:2px; }
+.verdict small { display:block; color:#3A2A27; font-size:1rem; font-weight:500; margin-top:6px; }
 
 .stButton button { border-radius:999px; min-height:48px; font-weight:700; }
 .stButton button p { font-weight:700; font-size:1rem; }
@@ -126,5 +129,6 @@ def swatch(rgb, label):
 def verdict(advice, title, detail=""):
     # st.markdown, not st.html: the result stays readable to the tests.
     more = f"<small>{detail}</small>" if detail else ""
-    st.markdown(f'<div class="verdict" style="background:{VERDICT_COLOURS[advice]}">{title}{more}</div>',
-                unsafe_allow_html=True)
+    tone = VERDICT_COLOURS[advice]
+    st.markdown(f'<div class="verdict" style="border-color:{tone};color:{tone};background:{tone}14">'
+                f'<span>Result</span>{title}{more}</div>', unsafe_allow_html=True)
