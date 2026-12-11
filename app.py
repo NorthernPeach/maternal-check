@@ -246,7 +246,7 @@ def strip_result(photo, layout, chart):
         reasons_list(reasons)
         columns = st.columns(len(result.readings))
         for column, (analyte, reading) in zip(columns, result.readings.items()):
-            column.metric(analyte.capitalize(), reading.level)
+            column.markdown(f"**{analyte.capitalize()}**: {reading.level}")
             column.markdown(poster.swatch(reading.seen, "camera")
                             + poster.swatch(reading.corrected, "corrected"),
                             unsafe_allow_html=True)

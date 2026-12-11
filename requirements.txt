@@ -1,4 +1,4 @@
-# restart marker: reader update a5a27c4
+# restart marker: 4ffdb497c8e9
 streamlit==1.68.0
 opencv-python-headless==5.1.0.95
 numpy==2.5.5
