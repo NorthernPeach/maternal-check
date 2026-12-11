@@ -32,12 +32,12 @@ class Eyelid:
 
 
 def card_correction(image, layout):
-    """The colour matrix from the card in the photo. Raises pipeline.Retake."""
-    matrix, _ = pipeline.correct_card(pipeline.flatten_card(image, layout), layout)
-    return matrix
+    """The colour correction from the card in the photo. Raises pipeline.Retake."""
+    correction, _ = pipeline.correct_card(pipeline.flatten_card(image, layout), layout)
+    return correction
 
 
-def read_spot(image, matrix, point):
+def read_spot(image, correction, point):
     """Read the eyelid colour around point = (x, y), as shares of width and height."""
     height, width = image.shape[:2]
     cx, cy, radius = point[0] * width, point[1] * height, SPOT * width
@@ -47,7 +47,7 @@ def read_spot(image, matrix, point):
     if not len(pixels) or usable.mean() < 0.6:
         raise pipeline.Retake("that spot has glare or shadow, tap another one")
     seen = np.median(pixels[usable], axis=0)
-    corrected = pipeline.apply_correction(seen, matrix)
+    corrected = correction(seen)
     lightness, a, b = to_lab(corrected)
     if not (25 < lightness < 88 and a > 4 and -10 < b < 45):
         raise pipeline.Retake("that does not look like inner eyelid, tap another spot")

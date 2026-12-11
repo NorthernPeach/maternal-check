@@ -208,7 +208,7 @@ def strip_page(layout, chart):
     if notes:
         st.warning("Test setup. " + " ".join(notes))
     st.markdown("Lay the strip in the STRIP box with its top edge on the dark line. "
-                "Hold the phone flat above, with the whole card in the picture.")
+                "Turn the flash off, hold the phone flat above, with the whole card in the picture.")
     uploaders("strip")
 
     photo = state.get("strip_photo")
@@ -296,7 +296,7 @@ def eyelid_result(photo, layout):
         st.error("### Retake: this file is not a JPEG or PNG photo")
         return
     try:
-        matrix = anaemia.card_correction(image, layout)
+        correction = anaemia.card_correction(image, layout)
     except pipeline.Retake as problem:
         st.error(f"### Retake: {problem}")
         st.image(photo, width="stretch")
@@ -317,7 +317,7 @@ def eyelid_result(photo, layout):
         return
 
     try:
-        eyelid = anaemia.read_spot(image, matrix, point)
+        eyelid = anaemia.read_spot(image, correction, point)
     except pipeline.Retake as problem:
         st.warning(str(problem).capitalize() + ".")
         return
